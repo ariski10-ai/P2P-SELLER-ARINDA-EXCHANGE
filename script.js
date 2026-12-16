@@ -1,0 +1,169 @@
+// State sementara untuk menyimpan hasil kalkulasi terakhir sebelum disimpan ke buku kas
+let currentCalculation = null;
+
+// Ambil riwayat transaksi dari localStorage (jika ada)
+let ledgerData = JSON.parse(localStorage.getItem('bybitP2PLedger')) || [];
+
+// Helper format mata uang Rupiah
+const formatIDR = (number) => {
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0
+  }).format(number);
+};
+
+// Elemen DOM
+const form = document.getElementById('p2p-form');
+const btnSave = document.getElementById('btn-save');
+const btnExport = document.getElementById('btn-export');
+const btnClear = document.getElementById('btn-clear');
+
+// 1. Proses Kalkulasi Profit & Spread
+form.addEventListener('submit', function(e) {
+  e.preventDefault();
+
+  const buyPrice = parseFloat(document.getElementById('buy-price').value);
+  const sellPrice = parseFloat(document.getElementById('sell-price').value);
+  const volume = parseFloat(document.getElementById('usdt-volume').value);
+  const makerFeePercent = parseFloat(document.getElementById('maker-fee').value);
+  const bankFee = parseFloat(document.getElementById('bank-fee').value) || 0;
+  const note = document.getElementById('order-note').value.trim() || 'Order P2P';
+
+  // Perhitungan inti
+  const totalCapital = buyPrice * volume;
+  const grossRevenue = sellPrice * volume;
+  const grossSpreadPerUnit = sellPrice - buyPrice;
+  const grossSpreadPercent = (grossSpreadPerUnit / buyPrice) * 100;
+
+  // Potongan fee Bybit (dihitung dalam nilai IDR dari volume jual) + biaya transfer bank
+  const bybitFeeIDR = grossRevenue * (makerFeePercent / 100);
+  const totalFees = bybitFeeIDR + bankFee;
+
+  // Profit bersih & ROI
+  const netProfit = (grossRevenue - totalCapital) - totalFees;
+  const netROI = (netProfit / totalCapital) * 100;
+
+  // Update tampilan hasil
+  document.getElementById('res-capital').textContent = formatIDR(totalCapital);
+  document.getElementById('res-spread').textContent = `${formatIDR(grossSpreadPerUnit)} (${grossSpreadPercent.toFixed(2)}%)`;
+  document.getElementById('res-fees').textContent = `- ${formatIDR(totalFees)}`;
+  
+  const netProfitEl = document.getElementById('res-net-profit');
+  netProfitEl.textContent = formatIDR(netProfit);
+  netProfitEl.style.color = netProfit >= 0 ? '#34d399' : '#f87171';
+  
+  document.getElementById('res-roi').textContent = `ROI Bersih: ${netROI.toFixed(2)}%`;
+
+  // Simpan objek transaksi ke memori sementara & aktifkan tombol Simpan
+  currentCalculation = {
+    id: Date.now(),
+    timestamp: new Date().toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }),
+    note,
+    volume,
+    buyPrice,
+    sellPrice,
+    totalFees,
+    netProfit
+  };
+
+  btnSave.disabled = false;
+});
+
+// 2. Simpan Transaksi ke Buku Kas (LocalStorage)
+btnSave.addEventListener('click', function() {
+  if (!currentCalculation) return;
+
+  ledgerData.unshift(currentCalculation); // Tambahkan ke baris paling atas
+  saveAndRenderLedger();
+
+  // Reset form catatan & nonaktifkan tombol simpan agar tidak double-input
+  document.getElementById('order-note').value = '';
+  btnSave.disabled = true;
+  currentCalculation = null;
+});
+
+// 3. Render Tabel & Hitung Total Akumulasi
+function saveAndRenderLedger() {
+  localStorage.setItem('bybitP2PLedger', JSON.stringify(ledgerData));
+  const tbody = document.getElementById('ledger-body');
+
+  if (ledgerData.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty-row">Belum ada transaksi tersimpan hari ini.</td></tr>';
+    document.getElementById('total-accumulated-profit').textContent = 'Rp 0';
+    document.getElementById('total-accumulated-volume').textContent = '0 USDT';
+    return;
+  }
+
+  // Hitung total menggunakan array.reduce()
+  const totalProfit = ledgerData.reduce((sum, item) => sum + item.netProfit, 0);
+  const totalVolume = ledgerData.reduce((sum, item) => sum + item.volume, 0);
+
+  document.getElementById('total-accumulated-profit').textContent = formatIDR(totalProfit);
+  document.getElementById('total-accumulated-volume').textContent = `${totalVolume.toLocaleString('id-ID')} USDT`;
+
+  // Render baris tabel
+  tbody.innerHTML = ledgerData.map(item => `
+    <tr>
+      <td>${item.timestamp}</td>
+      <td>${item.note}</td>
+      <td>${item.volume} USDT</td>
+      <td>${formatIDR(item.buyPrice)} / ${formatIDR(item.sellPrice)}</td>
+      <td class="text-danger">${formatIDR(item.totalFees)}</td>
+      <td style="color: ${item.netProfit >= 0 ? '#34d399' : '#f87171'}; font-weight: bold;">
+        ${formatIDR(item.netProfit)}
+      </td>
+      <td>
+        <button class="btn-delete-row" onclick="deleteRow(${item.id})">Hapus</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// 4. Hapus 1 Baris Transaksi
+window.deleteRow = function(id) {
+  ledgerData = ledgerData.filter(item => item.id !== id);
+  saveAndRenderLedger();
+};
+
+// 5. Reset Seluruh Buku Kas
+btnClear.addEventListener('click', function() {
+  if (confirm('Yakin ingin menghapus seluruh catatan transaksi di browser ini?')) {
+    ledgerData = [];
+    saveAndRenderLedger();
+  }
+});
+
+// 6. Export Data ke CSV (Bisa langsung dibuka di Microsoft Excel)
+btnExport.addEventListener('click', function() {
+  if (ledgerData.length === 0) {
+    alert('Tidak ada data untuk di-export.');
+    return;
+  }
+
+  const headers = ['Waktu', 'Catatan', 'Volume (USDT)', 'Harga Beli (IDR)', 'Harga Jual (IDR)', 'Total Fee (IDR)', 'Net Profit (IDR)'];
+  const csvRows = [
+    headers.join(','),
+    ...ledgerData.map(row => [
+      `"${row.timestamp}"`,
+      `"${row.note}"`,
+      row.volume,
+      row.buyPrice,
+      row.sellPrice,
+      Math.round(row.totalFees),
+      Math.round(row.netProfit)
+    ].join(','))
+  ];
+
+  const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Laporan_P2P_Bybit_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+// Jalankan render pertama kali saat halaman dibuka
+saveAndRenderLedger();

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bybit P2P Profit Arindaexchange</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Bybit P2P Profit Arindaexchange</h1>
+      <p>Simulasi Margin Bersih & Buku Kas Harian Merchant P2P</p>
+    </header>
+
+    <main class="grid-layout">
+      <!-- Form Simulasi Transaksi -->
+      <section class="card">
+        <h2>Kalkulator Spread & Biaya</h2>
+        <form id="p2p-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="buy-price">Harga Beli / Modal (IDR/USDT)</label>
+              <input type="number" id="buy-price" step="1" placeholder="Contoh: 16150" required>
+            </div>
+            <div class="form-group">
+              <label for="sell-price">Harga Jual Iklan (IDR/USDT)</label>
+              <input type="number" id="sell-price" step="1" placeholder="Contoh: 16280" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="usdt-volume">Volume Transaksi (USDT)</label>
+              <input type="number" id="usdt-volume" step="0.01" placeholder="Contoh: 1000" required>
+            </div>
+            <div class="form-group">
+              <label for="maker-fee">Bybit Maker Fee (%)</label>
+              <input type="number" id="maker-fee" step="0.01" value="0.10" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="bank-fee">Biaya Admin / Transfer Bank (IDR)</label>
+              <input type="number" id="bank-fee" step="500" value="2500" required>
+            </div>
+            <div class="form-group">
+              <label for="order-note">Catatan / Nama Buyer (Opsional)</label>
+              <input type="text" id="order-note" placeholder="Contoh: BCA - Budi">
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button type="submit" class="btn-primary">Hitung Profit</button>
+            <button type="button" id="btn-save" class="btn-success" disabled>+ Simpan ke Buku Kas</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Hasil Perhitungan -->
+      <section class="card">
+        <h2>Rincian Margin Bersih</h2>
+        
+        <div class="result-box">
+          <span class="label">Total Modal Beli (IDR)</span>
+          <strong id="res-capital">Rp 0</strong>
+        </div>
+
+        <div class="result-box">
+          <span class="label">Spread Kotor per USDT</span>
+          <strong id="res-spread">Rp 0 (0.00%)</strong>
+        </div>
+
+        <div class="result-box">
+          <span class="label">Total Potongan Fee (Bybit + Bank)</span>
+          <strong id="res-fees" class="text-danger">- Rp 0</strong>
+        </div>
+
+        <div class="result-box highlight">
+          <span class="label">Net Profit Bersih (IDR)</span>
+          <strong id="res-net-profit">Rp 0</strong>
+          <small id="res-roi">ROI Bersih: 0.00%</small>
+        </div>
+      </section>
+    </main>
+
+    <!-- Tabel Buku Kas Harian (LocalStorage) -->
+    <section class="card ledger-section">
+      <div class="ledger-header">
+        <div>
+          <h2>Buku Kas Transaksi Harian</h2>
+          <p class="summary-text">Total Akumulasi Profit: <strong id="total-accumulated-profit">Rp 0</strong> | Total Volume: <strong id="total-accumulated-volume">0 USDT</strong></p>
+        </div>
+        <div class="ledger-actions">
+          <button type="button" id="btn-export" class="btn-outline">Export CSV (Excel)</button>
+          <button type="button" id="btn-clear" class="btn-danger-outline">Reset Data</button>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Catatan</th>
+              <th>Volume</th>
+              <th>Beli / Jual</th>
+              <th>Total Fee</th>
+              <th>Net Profit</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="ledger-body">
+            <tr>
+              <td colspan="7" class="empty-row">Belum ada transaksi tersimpan hari ini.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
