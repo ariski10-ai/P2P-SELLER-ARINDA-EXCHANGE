@@ -167,3 +167,89 @@ btnExport.addEventListener('click', function() {
 
 // Jalankan render pertama kali saat halaman dibuka
 saveAndRenderLedger();
+// --- TAMBAHAN LOGIKA ALOKASI PROFIT & KONTROL MODAL ---
+const initialCapitalInput = document.getElementById('initial-capital');
+
+// Muat modal awal tersimpan dari localStorage
+const savedCapital = localStorage.getItem('bybitInitialCapital');
+if (savedCapital) {
+  initialCapitalInput.value = savedCapital;
+}
+
+// Dengarkan perubahan input Modal Awal secara real-time
+initialCapitalInput.addEventListener('input', function() {
+  localStorage.setItem('bybitInitialCapital', this.value);
+  updateProfitAllocation();
+});
+
+// Fungsi menghitung pembagian profit otomatis
+function updateProfitAllocation() {
+  const totalProfit = ledgerData.reduce((sum, item) => sum + item.netProfit, 0);
+  const initialCap = parseFloat(initialCapitalInput.value) || 0;
+
+  // Hanya bagi alokasi jika total profit bernilai positif
+  const positiveProfit = Math.max(0, totalProfit);
+
+  const shareNikah = positiveProfit * 0.50;  // 50% Tabungan Nikah
+  const shareModal = positiveProfit * 0.30;  // 30% Gulung Modal P2P
+  const shareKomisi = positiveProfit * 0.20; // 20% Komisi Operator
+  const endingCap = initialCap + shareModal;
+
+  document.getElementById('alloc-nikah').textContent = formatIDR(shareNikah);
+  document.getElementById('alloc-modal').textContent = formatIDR(shareModal);
+  document.getElementById('alloc-komisi').textContent = formatIDR(shareKomisi);
+  document.getElementById('ending-capital').textContent = formatIDR(endingCap);
+}
+
+// Panggil updateProfitAllocation() di dalam fungsi saveAndRenderLedger() yang sudah ada!
+// Tambahkan baris ini di bagian paling bawah fungsi saveAndRenderLedger():
+// updateProfitAllocation();
+// --- TAMBAHAN LOGIKA ANTI-FRAUD CHECKLIST & CLIPBOARD API ---
+const checkboxes = document.querySelectorAll('.fraud-check');
+const releaseBanner = document.getElementById('release-status-banner');
+const btnResetCheck = document.getElementById('btn-reset-check');
+
+// Fungsi mengecek apakah seluruh checkbox sudah dicentang
+function evaluateFraudChecklist() {
+  const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+
+  if (allChecked) {
+    releaseBanner.className = 'release-banner unlocked';
+    releaseBanner.textContent = '✅ AMAN UNTUK RILIS KOIN — Semua syarat verifikasi terpenuhi!';
+  } else {
+    releaseBanner.className = 'release-banner locked';
+    const remaining = Array.from(checkboxes).filter(cb => !cb.checked).length;
+    releaseBanner.textContent = `🔒 DILARANG RILIS KOIN — Sisa ${remaining} verifikasi belum dicentang!`;
+  }
+}
+
+checkboxes.forEach(cb => {
+  cb.addEventListener('change', evaluateFraudChecklist);
+});
+
+// Tombol reset checklist untuk order berikutnya
+btnResetCheck.addEventListener('click', function() {
+  checkboxes.forEach(cb => cb.checked = false);
+  evaluateFraudChecklist();
+});
+
+// Fitur Salin Teks Otomatis (Clipboard API)
+const copyButtons = document.querySelectorAll('.btn-copy');
+
+copyButtons.forEach(btn => {
+  btn.addEventListener('click', function() {
+    const targetId = this.getAttribute('data-target');
+    const textArea = document.getElementById(targetId);
+
+    navigator.clipboard.writeText(textArea.value).then(() => {
+      const originalText = this.textContent;
+      this.textContent = '✓ Tersalin!';
+      this.classList.add('copied');
+
+      setTimeout(() => {
+        this.textContent = originalText;
+        this.classList.remove('copied');
+      }, 1500);
+    });
+  });
+});

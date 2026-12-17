@@ -97,6 +97,112 @@
           <button type="button" id="btn-clear" class="btn-danger-outline">Reset Data</button>
         </div>
       </div>
+          <!-- TAMBAHAN BARU: Panel Alokasi Profit & Kontrol Modal -->
+    <section class="card allocation-section" style="margin-bottom: 20px;">
+      <div class="ledger-header">
+        <h2>Alokasi Profit & Kontrol Modal Harian</h2>
+        <div class="input-inline">
+          <label for="initial-capital" style="margin:0; font-size: 0.85rem;">Modal Awal Hari Ini (IDR):</label>
+          <input type="number" id="initial-capital" value="10000000" step="100000" style="width: 160px; padding: 6px;">
+        </div>
+      </div>  
+        <!-- TAMBAHAN BARU: Panel Verifikasi Anti-Fraud & Generator Chat Bybit -->
+    <section class="card fraud-section" style="margin-bottom: 20px;">
+      <div class="ledger-header">
+        <h2>🛡️ Verifikasi Anti-Fraud Buyer & Quick Chat Bybit</h2>
+        <button type="button" id="btn-reset-check" class="btn-outline">Reset Checklist</button>
+      </div>
+
+      <div class="grid-layout" style="margin-bottom: 0;">
+        <!-- Kolom Kiri: Checklist Keamanan -->
+        <div class="checklist-box">
+          <p class="sub-label">Wajib centang semua sebelum klik "Release Now" di Bybit:</p>
+          
+          <label class="check-item">
+            <input type="checkbox" class="fraud-check">
+            <span><strong>Mutasi Bank Valid:</strong> Dana sudah benar-benar masuk ke rekening bank (bukan sekadar bukti screenshot/PDF).</span>
+          </label>
+
+          <label class="check-item">
+            <input type="checkbox" class="fraud-check">
+            <span><strong>Nama Pengirim Sama:</strong> Nama di mutasi rekening bank 100% sama dengan nama terverifikasi (KYC) di akun Bybit.</span>
+          </label>
+
+          <label class="check-item">
+            <input type="checkbox" class="fraud-check">
+            <span><strong>Bukan Pihak Ketiga / E-Wallet:</strong> Transfer berasal dari rekening bank pribadi (bukan titipan orang lain atau QRIS/Dana/OVO anonim).</span>
+          </label>
+
+          <label class="check-item">
+            <input type="checkbox" class="fraud-check">
+            <span><strong>Nominal Tepat:</strong> Jumlah Rupiah yang masuk sesuai persis hingga digit terakhir tanpa kurang.</span>
+          </label>
+
+          <div id="release-status-banner" class="release-banner locked">
+            🔒 DILARANG RILIS KOIN — Lengkapi 4 verifikasi di atas terlebih dahulu!
+          </div>
+        </div>
+
+        <!-- Kolom Kanan: Generator Balasan Cepat Chat Bybit -->
+        <div class="chat-generator-box">
+          <p class="sub-label">Template Balasan Cepat (Klik untuk menyalin ke Chat Bybit):</p>
+
+          <div class="template-card">
+            <div class="template-header">
+              <strong>1. Sapaan & Aturan Transfer (Awal Order)</strong>
+              <button type="button" class="btn-copy" data-target="msg-welcome">Salin Teks</button>
+            </div>
+            <textarea id="msg-welcome" rows="3" readonly>Halo kak, silakan transfer sesuai nominal order. WAJIB menggunakan rekening pribadi atas nama yang sama dengan akun Bybit (tidak menerima transfer pihak ketiga / e-wallet tanpa konfirmasi). Terima kasih!</textarea>
+          </div>
+
+          <div class="template-card">
+            <div class="template-header">
+              <strong>2. Minta Verifikasi Tambahan (Order Nominal Besar)</strong>
+              <button type="button" class="btn-copy" data-target="msg-kyc">Salin Teks</button>
+            </div>
+            <textarea id="msg-kyc" rows="3" readonly>Demi keamanan transaksi bersama, mohon kirimkan foto KTP/SIM (boleh ditutup NIK-nya) atau bukti mutasi rekening yang menampilkan nama pengirim dengan jelas sebelum koin kami rilis ya kak.</textarea>
+          </div>
+
+          <div class="template-card">
+            <div class="template-header">
+              <strong>3. Tolak Transfer Pihak Ketiga (Minta Cancel/Refund)</strong>
+              <button type="button" class="btn-copy" data-target="msg-reject">Salin Teks</button>
+            </div>
+            <textarea id="msg-reject" rows="3" readonly>Mohon maaf kak, nama pengirim di mutasi bank berbeda dengan nama akun Bybit. Sesuai aturan anti-fraud, koin tidak dapat kami rilis. Silakan ajukan pembatalan order agar dana dapat kami refund ke rekening pengirim awal.</textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+
+      <div class="allocation-grid">
+        <div class="alloc-card nikah">
+          <span class="label">💍 Tabungan Nikah (50%)</span>
+          <strong id="alloc-nikah">Rp 0</strong>
+          <small>Tarik ke rekening khusus KUA</small>
+        </div>
+
+        <div class="alloc-card modal">
+          <span class="label">📈 Gulung Modal P2P (30%)</span>
+          <strong id="alloc-modal">Rp 0</strong>
+          <small>Tetap di likuiditas Bybit</small>
+        </div>
+
+        <div class="alloc-card komisi">
+          <span class="label">🤝 Komisi Operator (20%)</span>
+          <strong id="alloc-komisi">Rp 0</strong>
+          <small>Hak upah pengelola harian</small>
+        </div>
+
+        <div class="alloc-card total-cap">
+          <span class="label">🏦 Estimasi Total Saldo Akhir</span>
+          <strong id="ending-capital">Rp 10.000.000</strong>
+          <small>Modal Awal + Reinvestasi</small>
+        </div>
+      </div>
+    </section>
+
 
       <div class="table-responsive">
         <table>

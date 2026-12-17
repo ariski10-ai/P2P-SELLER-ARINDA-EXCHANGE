@@ -240,3 +240,168 @@ th {
   font-size: 0.75rem;
   border-radius: 4px;
 }
+/* Tambahan Styling Panel Alokasi Profit */
+.input-inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.allocation-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+@media (max-width: 850px) {
+  .allocation-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .allocation-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.alloc-card {
+  background-color: #0f172a;
+  padding: 14px;
+  border-radius: 8px;
+  border-left: 4px solid #64748b;
+}
+
+.alloc-card .label {
+  display: block;
+  font-size: 0.8rem;
+  color: #94a3b8;
+}
+
+.alloc-card strong {
+  display: block;
+  font-size: 1.2rem;
+  margin: 4px 0;
+  color: #f8fafc;
+}
+
+.alloc-card small {
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.alloc-card.nikah { border-left-color: #ec4899; }
+.alloc-card.nikah strong { color: #f472b6; }
+
+.alloc-card.modal { border-left-color: #f7a600; }
+.alloc-card.modal strong { color: #fbbf24; }
+
+.alloc-card.komisi { border-left-color: #38bdf8; }
+.alloc-card.komisi strong { color: #7dd3fc; }
+
+.alloc-card.total-cap { border-left-color: #10b981; }
+.alloc-card.total-cap strong { color: #34d399; }
+/* Tambahan Styling Panel Anti-Fraud & Quick Chat */
+.sub-label {
+  font-size: 0.85rem;
+  color: #94a3b8;
+  margin-bottom: 12px;
+}
+
+.checklist-box {
+  background-color: #0f172a;
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.88rem;
+  color: #e2e8f0;
+  cursor: pointer;
+  line-height: 1.4;
+  font-weight: normal;
+}
+
+.check-item input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: #10b981;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.release-banner {
+  margin-top: auto;
+  padding: 12px;
+  border-radius: 6px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.release-banner.locked {
+  background-color: rgba(239, 68, 68, 0.15);
+  border: 1px solid #ef4444;
+  color: #f87171;
+}
+
+.release-banner.unlocked {
+  background-color: rgba(16, 185, 129, 0.2);
+  border: 1px solid #10b981;
+  color: #34d399;
+}
+
+.chat-generator-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.template-card {
+  background-color: #0f172a;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #334155;
+}
+
+.template-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  font-size: 0.82rem;
+  color: #f7a600;
+}
+
+.template-card textarea {
+  width: 100%;
+  background-color: #1e293b;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  border-radius: 4px;
+  padding: 8px;
+  font-size: 0.8rem;
+  resize: none;
+  line-height: 1.35;
+}
+
+.btn-copy {
+  background-color: #334155;
+  color: #f8fafc;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  border-radius: 4px;
+}
+
+.btn-copy.copied {
+  background-color: #10b981;
+  color: #ffffff;
+}
