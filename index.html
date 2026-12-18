@@ -98,7 +98,53 @@
         </div>
       </div>
           <!-- TAMBAHAN BARU: Panel Alokasi Profit & Kontrol Modal -->
+        <!-- PEMBARUAN: Pusat Rekap Semua Pemasukan & Alokasi Dana -->
     <section class="card allocation-section" style="margin-bottom: 20px;">
+      <div class="ledger-header">
+        <h2>💼 Rekap Semua Pemasukan & Alokasi Dana</h2>
+        <div class="input-inline">
+          <label for="nikah-ratio" style="margin:0; font-size: 0.85rem;">Porsi Modal Nikah (%):</label>
+          <input type="number" id="nikah-ratio" value="50" min="0" max="100" step="5" style="width: 75px; padding: 6px;">
+        </div>
+      </div>
+
+      <!-- Form Input Pemasukan Non-P2P -->
+      <form id="multi-income-form" style="display: grid; grid-template-columns: 1.2fr 1fr 1.5fr auto; gap: 10px; margin-bottom: 16px; background: #0f172a; padding: 12px; border-radius: 8px; border: 1px solid #334155;">
+        <select id="inc-source" required>
+          <option value="Design Engineering">⚙️ Gaji / Proyek Design Engineering</option>
+          <option value="Seller Beras Karawang">🌾 Penjualan Beras Karawang</option>
+          <option value="Crypto Airdrop / Trading">🪂 Crypto Airdrop / Trading</option>
+          <option value="Pemasukan Lainnya">💵 Pemasukan Lainnya</option>
+        </select>
+        <input type="number" id="inc-amount" placeholder="Nominal (IDR)" min="1" step="1000" required>
+        <input type="text" id="inc-note" placeholder="Keterangan (Misal: Gaji Bulan Ini / Panen)">
+        <button type="submit" class="btn-success" style="padding: 0 16px;">+ Tambah</button>
+      </form>
+
+      <!-- 3 Kartu Ringkasan Utama -->
+      <div class="allocation-grid" style="grid-template-columns: repeat(3, 1fr);">
+        <div class="alloc-card total-cap">
+          <span class="label">📊 Total Semua Pemasukan</span>
+          <strong id="grand-total-income">Rp 0</strong>
+          <small id="income-source-breakdown">P2P: Rp 0 | Sumber Lain: Rp 0</small>
+        </div>
+
+        <div class="alloc-card komisi">
+          <span class="label">💰 Tabungan Pemasukan (<span id="label-pct-pemasukan">50</span>%)</span>
+          <strong id="alloc-pemasukan">Rp 0</strong>
+          <small>Kas operasional & tabungan pribadi</small>
+        </div>
+
+        <div class="alloc-card nikah">
+          <span class="label">💍 Dana Modal Nikah (<span id="label-pct-nikah">50</span>%)</span>
+          <strong id="alloc-nikah">Rp 0</strong>
+          <small>Alokasi khusus persiapan pernikahan</small>
+        </div>
+      </div>
+
+      <!-- Riwayat Singkat Pemasukan Non-P2P -->
+      <div id="multi-income-list" class="cf-history-list" style="margin-top: 12px; max-height: 110px;"></div>
+    </section>
       <div class="ledger-header">
         <h2>Alokasi Profit & Kontrol Modal Harian</h2>
         <div class="input-inline">

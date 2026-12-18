@@ -182,25 +182,104 @@ initialCapitalInput.addEventListener('input', function() {
   updateProfitAllocation();
 });
 
-// Fungsi menghitung pembagian profit otomatis
-function updateProfitAllocation() {
-  const totalProfit = ledgerData.reduce((sum, item) => sum + item.netProfit, 0);
-  const initialCap = parseFloat(initialCapitalInput.value) || 0;
+// ==========================================
+// REKAP SEMUA PEMASUKAN & ALOKASI DANA
+// ==========================================
+let extraIncomes = JSON.parse(localStorage.getItem('bybitExtraIncomes')) || [];
+const nikahRatioInput = document.getElementById('nikah-ratio');
+const multiIncomeForm = document.getElementById('multi-income-form');
 
-  // Hanya bagi alokasi jika total profit bernilai positif
-  const positiveProfit = Math.max(0, totalProfit);
+// Muat rasio persentase tersimpan
+if (nikahRatioInput) {
+  const savedRatio = localStorage.getItem('bybitNikahRatio');
+  if (savedRatio !== null) nikahRatioInput.value = savedRatio;
 
-  const shareNikah = positiveProfit * 0.50;  // 50% Tabungan Nikah
-  const shareModal = positiveProfit * 0.30;  // 30% Gulung Modal P2P
-  const shareKomisi = positiveProfit * 0.20; // 20% Komisi Operator
-  const endingCap = initialCap + shareModal;
-
-  document.getElementById('alloc-nikah').textContent = formatIDR(shareNikah);
-  document.getElementById('alloc-modal').textContent = formatIDR(shareModal);
-  document.getElementById('alloc-komisi').textContent = formatIDR(shareKomisi);
-  document.getElementById('ending-capital').textContent = formatIDR(endingCap);
+  nikahRatioInput.addEventListener('input', function() {
+    localStorage.setItem('bybitNikahRatio', this.value);
+    updateProfitAllocation();
+  });
 }
 
+// Tambah pemasukan dari luar P2P (Engineering, Beras, Airdrop, dll)
+if (multiIncomeForm) {
+  multiIncomeForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const source = document.getElementById('inc-source').value;
+    const amount = parseFloat(document.getElementById('inc-amount').value);
+    const note = document.getElementById('inc-note').value.trim() || source;
+
+    if (isNaN(amount) || amount <= 0) return;
+
+    extraIncomes.unshift({
+      id: Date.now(),
+      date: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }),
+      source,
+      amount,
+      note
+    });
+
+    localStorage.setItem('bybitExtraIncomes', JSON.stringify(extraIncomes));
+    document.getElementById('inc-amount').value = '';
+    document.getElementById('inc-note').value = '';
+    updateProfitAllocation();
+  });
+}
+
+window.deleteExtraIncome = function(id) {
+  extraIncomes = extraIncomes.filter(item => item.id !== id);
+  localStorage.setItem('bybitExtraIncomes', JSON.stringify(extraIncomes));
+  updateProfitAllocation();
+};
+
+function updateProfitAllocation() {
+  // 1. Hitung total profit bersih dari P2P
+  const p2pProfit = Math.max(0, ledgerData.reduce((sum, item) => sum + item.netProfit, 0));
+  
+  // 2. Hitung total pemasukan dari sumber lain (Engineering, Beras, Airdrop)
+  const otherProfit = extraIncomes.reduce((sum, item) => sum + item.amount, 0);
+  
+  // 3. Gabungkan semua pemasukan
+  const grandTotal = p2pProfit + otherProfit;
+
+  // 4. Hitung pembagian sesuai persentase yang diatur
+  const pctNikah = nikahRatioInput ? Math.min(100, Math.max(0, parseFloat(nikahRatioInput.value) || 0)) : 50;
+  const pctPemasukan = 100 - pctNikah;
+
+  const nominalNikah = grandTotal * (pctNikah / 100);
+  const nominalPemasukan = grandTotal * (pctPemasukan / 100);
+
+  if (document.getElementById('grand-total-income')) {
+    document.getElementById('grand-total-income').textContent = formatIDR(grandTotal);
+    document.getElementById('income-source-breakdown').textContent = 
+      `P2P: ${formatIDR(p2pProfit)} | Sumber Lain: ${formatIDR(otherProfit)}`;
+    
+    document.getElementById('label-pct-nikah').textContent = pctNikah;
+    document.getElementById('label-pct-pemasukan').textContent = pctPemasukan;
+    
+    document.getElementById('alloc-nikah').textContent = formatIDR(nominalNikah);
+    document.getElementById('alloc-pemasukan').textContent = formatIDR(nominalPemasukan);
+  }
+
+  // 5. Render daftar riwayat pemasukan non-P2P
+  const listEl = document.getElementById('multi-income-list');
+  if (listEl) {
+    if (extraIncomes.length === 0) {
+      listEl.innerHTML = '';
+    } else {
+      listEl.innerHTML = extraIncomes.map(item => `
+        <div class="cf-item">
+          <div class="cf-item-info">
+            <strong>[${item.source}]</strong> ${item.note} <span>(${item.date})</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="cf-badge-plus">+ ${formatIDR(item.amount)}</span>
+            <button class="btn-delete-row" onclick="deleteExtraIncome(${item.id})">×</button>
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+}
 // Panggil updateProfitAllocation() di dalam fungsi saveAndRenderLedger() yang sudah ada!
 // Tambahkan baris ini di bagian paling bawah fungsi saveAndRenderLedger():
 // updateProfitAllocation();
