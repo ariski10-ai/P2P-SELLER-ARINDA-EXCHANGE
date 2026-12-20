@@ -135,32 +135,90 @@ btnClear.addEventListener('click', function() {
   }
 });
 
-// 6. Export Data ke CSV (Bisa langsung dibuka di Microsoft Excel)
-btnExport.addEventListener('click', function() {
+btnExport.addEventListener('click', async function() {
   if (ledgerData.length === 0) {
     alert('Tidak ada data untuk di-export.');
     return;
   }
 
-  const headers = ['Waktu', 'Catatan', 'Volume (USDT)', 'Harga Beli (IDR)', 'Harga Jual (IDR)', 'Total Fee (IDR)', 'Net Profit (IDR)'];
-  const csvRows = [
-    headers.join(','),
-    ...ledgerData.map(row => [
-      `"${row.timestamp}"`,
-      `"${row.note}"`,
-      row.volume,
-      row.buyPrice,
-      row.sellPrice,
-      Math.round(row.totalFees),
-      Math.round(row.netProfit)
-    ].join(','))
+  const workbook = new ExcelJS.Workbook();
+  const sheet = workbook.addWorksheet('Laporan P2P');
+
+  sheet.columns = [
+    { header: 'Waktu', key: 'timestamp', width: 20 },
+    { header: 'Catatan', key: 'note', width: 28 },
+    { header: 'Volume (USDT)', key: 'volume', width: 16 },
+    { header: 'Harga Beli (IDR)', key: 'buyPrice', width: 18 },
+    { header: 'Harga Jual (IDR)', key: 'sellPrice', width: 18 },
+    { header: 'Total Fee (IDR)', key: 'totalFees', width: 16 },
+    { header: 'Net Profit (IDR)', key: 'netProfit', width: 18 }
   ];
 
-  const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  ledgerData.forEach(row => {
+    sheet.addRow({
+      timestamp: row.timestamp,
+      note: row.note,
+      volume: row.volume,
+      buyPrice: row.buyPrice,
+      sellPrice: row.sellPrice,
+      totalFees: Math.round(row.totalFees),
+      netProfit: Math.round(row.netProfit)
+    });
+  });
+
+  // Baris total dengan rumus Excel
+  const totalRow = sheet.addRow({
+    note: 'TOTAL',
+    volume: { formula: `SUM(C2:C${ledgerData.length + 1})` },
+    totalFees: { formula: `SUM(F2:F${ledgerData.length + 1})` },
+    netProfit: { formula: `SUM(G2:G${ledgerData.length + 1})` }
+  });
+  totalRow.font = { bold: true };
+
+  // Header: tebal, latar gelap, tulisan putih, rata tengah
+  sheet.getRow(1).eachCell(cell => {
+    cell.font = { bold: true, color: { argb: 'FFFFFF' } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb:
+'1F2937' } };
+    cell.alignment = { horizontal: 'center', vertical: 'middle' };
+  });
+  sheet.getRow(1).height = 24;
+
+  // Format angka dan garis tabel
+  sheet.eachRow((row, rowNumber) => {
+    row.eachCell(cell => {
+      cell.border = {
+        top: { style: 'thin' }, left: { style: 'thin' },
+        bottom: { style: 'thin' }, right: { style: 'thin' }
+      };
+    });
+    if (rowNumber > 1) {
+      row.getCell('volume').numFmt = '#,##0.0000';
+      ['buyPrice', 'sellPrice', 'totalFees', 'netProfit'].forEach(key => {
+        row.getCell(key).numFmt = '"Rp" #,##0';
+      });
+      const profitCell = row.getCell('netProfit');
+      if (rowNumber <= ledgerData.length + 1) {
+        profitCell.font = { bold: true, color: { argb:
+ledgerData[rowNumber - 2].netProfit >= 0 ? '059669' : 'DC2626' } };
+      }
+    }
+  });
+
+  sheet.autoFilter = { from: 'A1', to: 'G1' };
+  sheet.freezePanes = 'A2';
+  sheet.pageSetup = { orientation: 'landscape', fitToPage: true,
+fitToWidth: 1, fitToHeight: 0 };
+
+  const buffer = await workbook.xlsx.writeBuffer();
+  const blob = new Blob([buffer], { type:
+'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `Laporan_P2P_Bybit_${new Date().toISOString().slice(0,10)}.csv`;
+  a.download = `Laporan_P2P_Bybit_${new Date().toISOString().slice(0,
+10)}.xlsx`;
   a.click();
   URL.revokeObjectURL(url);
 });
