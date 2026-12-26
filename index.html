@@ -7,11 +7,17 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>Bybit P2P Profit Arindaexchange</h1>
-      <p>Simulasi Margin Bersih & Buku Kas Harian Merchant P2P</p>
-    </header>
+  <div class="header-row">
+  <div>
+    <h1>Bybit P2P Profit Arindaexchange</h1>
+    <p>Simulasi Margin Bersih & Buku Kas Harian Merchant P2P</p>
+  </div>
+  <div class="login-box">
+    <button id="btn-login">Login Google untuk Sinkron</button>
+    <span id="sync-status">Belum login, data hanya di perangkat ini</span>
+  </div>
+</div>
+
 
     <main class="grid-layout">
       <!-- Form Simulasi Transaksi -->
@@ -274,8 +280,6 @@
   </div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
   <script src="script.js"></script>
-  <button id="btn-login">Login Google untuk Sinkron</button>
-<span id="sync-status">Belum login, data hanya di perangkat ini</span>
 <script type="module" src="firebase-sync.js"></script>
 </body>
 </html>
