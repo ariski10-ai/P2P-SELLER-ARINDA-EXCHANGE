@@ -33,7 +33,7 @@ window.syncToCloud = () => {
   if (!currentUser || window.__applyingRemote) return;
   clearTimeout(timer);
   timer = setTimeout(async () => {
-    await setDoc(doc(db, 'users', currentUser.uid), window.__getState(), { merge: true });
+   await setDoc(doc(db, 'shared', 'arindaexchange'), window.__getState(), { merge: true });
     status.textContent = 'Tersinkron: ' + new Date().toLocaleTimeString('id-ID');
   }, 800);
 };
@@ -46,7 +46,7 @@ onAuthStateChanged(auth, async (user) => {
     return;
   }
   btn.textContent = 'Logout (' + user.email + ')';
-  const ref = doc(db, 'users', user.uid);
+  const ref = doc(db, 'shared', 'arindaexchange');
   const snap = await getDoc(ref);
    const local = window.__getState();
   if (snap.exists() && (snap.data().ledgerData || []).length > 0) {
