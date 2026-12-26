@@ -48,13 +48,14 @@ onAuthStateChanged(auth, async (user) => {
   btn.textContent = 'Logout (' + user.email + ')';
   const ref = doc(db, 'users', user.uid);
   const snap = await getDoc(ref);
-  if (snap.exists()) {
+   const local = window.__getState();
+  if (snap.exists() && (snap.data().ledgerData || []).length > 0) {
     window.__applyState(snap.data());
-  } else if (window.__getState().ledgerData.length > 0) {
-    await setDoc(ref, window.__getState());
+  } else if (local.ledgerData.length > 0) {
+    await setDoc(ref, local);
   }
-  onSnapshot(ref, (s) => {
-    if (s.exists() && !s.metadata.hasPendingWrites) window.__applyState(s.data());
+   onSnapshot(ref, (s) => {
+    if (s.exists() && !s.metadata.hasPendingWrites && (s.data().ledgerData || []).length > 0) window.__applyState(s.data());
   });
   status.textContent = 'Login sebagai ' + user.email;
 });
