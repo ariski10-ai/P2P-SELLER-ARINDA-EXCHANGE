@@ -30,7 +30,32 @@ form.addEventListener('submit', function(e) {
   const makerFeePercent = parseFloat(document.getElementById('maker-fee').value);
   const bankFee = parseFloat(document.getElementById('bank-fee').value) || 0;
   const note = document.getElementById('order-note').value.trim() || 'Order P2P';
-
+    if (![buyPrice, sellPrice, volume, makerFeePercent].every(Number.isFinite)) {
+    alert('Isi harga beli, harga jual, volume, dan maker fee dulu.');
+    btnSave.disabled = true;
+    currentCalculation = null;
+    return;
+  }
+  if (buyPrice <= 0 || sellPrice <= 0 || volume <= 0) {
+    alert('Harga beli, harga jual, dan volume harus lebih besar dari nol.');
+    btnSave.disabled = true;
+    currentCalculation = null;
+    return;
+  }
+  if (makerFeePercent < 0 || makerFeePercent > 100 || bankFee < 0) {
+    alert('Fee tidak boleh negatif, dan maker fee maksimal 100%.');
+    btnSave.disabled = true;
+    currentCalculation = null;
+    return;
+  }
+  if (sellPrice < buyPrice) {
+    const lanjut = confirm('Harga jual lebih rendah dari harga beli, transaksi ini akan rugi. Tetap hitung?');
+    if (!lanjut) {
+      btnSave.disabled = true;
+      currentCalculation = null;
+      return;
+    }
+  }
   // Perhitungan inti
   const totalCapital = buyPrice * volume;
   const grossRevenue = sellPrice * volume;
@@ -119,6 +144,8 @@ function saveAndRenderLedger() {
       </td>
     </tr>
   `).join('');
+    if (window.__allocReady) updateProfitAllocation();
+    if (window.syncToCloud) window.syncToCloud();
 }
 
 // 4. Hapus 1 Baris Transaksi
@@ -205,8 +232,8 @@ ledgerData[rowNumber - 2].netProfit >= 0 ? '059669' : 'DC2626' } };
     }
   });
 
-  sheet.autoFilter = { from: 'A1', to: 'G1' };
-  sheet.freezePanes = 'A2';
+  sheet.autoFilter = { from: 'A1', to: `G${ledgerData.length + 1}` };
+  sheet.views = [{ state: 'frozen', ySplit: 1 }];
   sheet.pageSetup = { orientation: 'landscape', fitToPage: true,
 fitToWidth: 1, fitToHeight: 0 };
 
@@ -390,3 +417,27 @@ copyButtons.forEach(btn => {
     });
   });
 });
+window.__allocReady = true;
+saveAndRenderLedger();
+updateProfitAllocation();
+window.__getState = () => ({
+  ledgerData,
+  extraIncomes,
+  initialCapital: initialCapitalInput.value,
+  nikahRatio: nikahRatioInput ? nikahRatioInput.value : '50',
+  updatedAt: Date.now()
+});
+
+window.__applyState = (data) => {
+  if (!data) return;
+  window.__applyingRemote = true;
+  if (Array.isArray(data.ledgerData)) ledgerData = data.ledgerData;
+  if (Array.isArray(data.extraIncomes)) extraIncomes = data.extraIncomes;
+  if (data.initialCapital != null) initialCapitalInput.value = data.initialCapital;
+  if (data.nikahRatio != null && nikahRatioInput) nikahRatioInput.value = data.nikahRatio;
+  localStorage.setItem('bybitP2PLedger', JSON.stringify(ledgerData));
+  localStorage.setItem('bybitExtraIncomes', JSON.stringify(extraIncomes));
+  saveAndRenderLedger();
+  updateProfitAllocation();
+  window.__applyingRemote = false;
+};
