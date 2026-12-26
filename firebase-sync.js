@@ -4,13 +4,16 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChang
 import { getFirestore, doc, getDoc, setDoc, onSnapshot }
   from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "...",
-  authDomain: "...",
-  projectId: "...",
-  storageBucket: "...",
-  messagingSenderId: "...",
-  appId: "..."
+  apiKey: "AIzaSyDbrhwgRjsSXQ3S1I5vE6GalcLB6EGbACs",
+  authDomain: "p2p-arindaexchange.firebaseapp.com",
+  projectId: "p2p-arindaexchange",
+  storageBucket: "p2p-arindaexchange.firebasestorage.app",
+  messagingSenderId: "255432256626",
+  appId: "1:255432256626:web:b9e7bd6798e1f0e1f8a6eb",
+  measurementId: "G-0XF15VLZ2B"
 };
 
 const app = initializeApp(firebaseConfig);
