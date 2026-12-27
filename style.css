@@ -469,6 +469,7 @@ th {
 .header-row {
   margin-bottom: 24px;
 }
+#multi-income-form{display:grid;grid-template-columns:1.2fr 1fr 1.5fr auto;gap:10px;margin-bottom:16px}
 @media(max-width:640px){
   body{overflow-x:hidden}
   .container{padding:12px}
