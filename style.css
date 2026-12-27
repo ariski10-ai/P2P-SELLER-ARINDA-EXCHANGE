@@ -474,5 +474,5 @@ th {
   .container{padding:12px}
   table{display:block;overflow-x:auto;white-space:nowrap}
   input,select{max-width:100%}
-  .alloc-grid,.summary-grid{grid-template-columns:1fr!important}
+  .allocation-grid{grid-template-columns:1fr!important}
 }
