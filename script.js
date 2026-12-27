@@ -307,6 +307,7 @@ if (multiIncomeForm) {
     document.getElementById('inc-amount').value = '';
     document.getElementById('inc-note').value = '';
     updateProfitAllocation();
+    if (window.syncToCloud) window.syncToCloud();
   });
 }
 
@@ -314,6 +315,7 @@ window.deleteExtraIncome = function(id) {
   extraIncomes = extraIncomes.filter(item => item.id !== id);
   localStorage.setItem('bybitExtraIncomes', JSON.stringify(extraIncomes));
   updateProfitAllocation();
+  if (window.syncToCloud) window.syncToCloud();
 };
 
 function updateProfitAllocation() {
@@ -344,6 +346,15 @@ function updateProfitAllocation() {
     document.getElementById('alloc-nikah').textContent = formatIDR(nominalNikah);
     document.getElementById('alloc-pemasukan').textContent = formatIDR(nominalPemasukan);
   }
+    const setText = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = formatIDR(val);
+  };
+  setText('alloc-nikah2', grandTotal * 0.5);
+  setText('alloc-modal', grandTotal * 0.3);
+  setText('alloc-komisi', grandTotal * 0.2);
+  const modalAwal = parseFloat(initialCapitalInput.value) || 0;
+  setText('ending-capital', modalAwal + grandTotal);
 
   // 5. Render daftar riwayat pemasukan non-P2P
   const listEl = document.getElementById('multi-income-list');
