@@ -477,4 +477,6 @@ th {
   input,select{max-width:100%}
   .allocation-grid{grid-template-columns:1fr!important}
   #multi-income-form{grid-template-columns:1fr!important}
+  table{font-size:11px}
+  th,td{padding:6px}
 }
