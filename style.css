@@ -475,4 +475,5 @@ th {
   table{display:block;overflow-x:auto;white-space:nowrap}
   input,select{max-width:100%}
   .allocation-grid{grid-template-columns:1fr!important}
+  #multi-income-form{grid-template-columns:1fr!important}
 }
