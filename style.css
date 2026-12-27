@@ -479,4 +479,5 @@ th {
   #multi-income-form{grid-template-columns:1fr!important}
   table{font-size:11px;white-space:normal}
   th,td{padding:6px}
+  th:nth-child(2),td:nth-child(2){display:none}
 }
