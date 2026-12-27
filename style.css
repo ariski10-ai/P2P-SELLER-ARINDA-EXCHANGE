@@ -469,3 +469,9 @@ th {
 .header-row {
   margin-bottom: 24px;
 }
+@media(max-width:640px){
+  body{overflow-x:hidden}
+  .container{padding:12px}
+  table{display:block;overflow-x:auto;white-space:nowrap}
+  input,select{max-width:100%}
+}
