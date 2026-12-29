@@ -6,9 +6,10 @@
 }
 
 body {
-  background-color: #0f172a;
-  color: #f8fafc;
-  padding: 20px;
+background:
+  radial-gradient(circle at 85% 15%, rgba(45,212,191,.35), transparent 35%),
+  radial-gradient(circle at 15% 90%, rgba(247,166,0,.25), transparent 35%),
+  url('Bybit P2P Profit Arindaexchange_files/bg-crypto.webp') center / cover fixed no-repeat #04101f;
 }
 
 .container {
@@ -45,7 +46,8 @@ header p {
 }
 
 .card {
-  background: #1e293b;
+  background: rgba(30, 41, 59, 0.72);
+  backdrop-filter: blur(6px);
   padding: 22px;
   border-radius: 10px;
   border: 1px solid #334155;
@@ -480,4 +482,8 @@ th {
   table{font-size:11px;white-space:normal}
   th,td{padding:6px}
   th:nth-child(2),td:nth-child(2){display:none}
+}
+#res-capital,
+#res-spread {
+  color: #ffffff;
 }
