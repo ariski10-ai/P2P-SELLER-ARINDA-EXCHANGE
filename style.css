@@ -487,3 +487,11 @@ th {
 #res-spread {
   color: #ffffff;
 }
+table td {
+  color: #ffffff;
+}
+.card,
+.card p,
+.card li {
+  color: #f8fafc;
+}
