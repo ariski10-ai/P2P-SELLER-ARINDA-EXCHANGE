@@ -362,17 +362,28 @@ function updateProfitAllocation() {
     if (extraIncomes.length === 0) {
       listEl.innerHTML = '';
     } else {
-      listEl.innerHTML = extraIncomes.map(item => `
-        <div class="cf-item">
-          <div class="cf-item-info">
-            <strong>[${item.source}]</strong> ${item.note} <span>(${item.date})</span>
-          </div>
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <span class="cf-badge-plus">+ ${formatIDR(item.amount)}</span>
-            <button class="btn-delete-row" onclick="deleteExtraIncome(${item.id})">×</button>
-          </div>
-        </div>
-      `).join('');
+         listEl.innerHTML = `
+      <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-size:13px;color:#f8fafc;">
+        <thead>
+          <tr style="background:rgba(255,255,255,.08);text-align:left;">
+            <th style="padding:8px;">Tanggal</th>
+            <th style="padding:8px;">Keterangan</th>
+            <th style="padding:8px;text-align:right;">Jumlah</th>
+            <th style="padding:8px;"></th>
+          </tr>
+        </thead>
+        <tbody>
+        ${extraIncomes.map(item => `
+          <tr style="border-top:1px solid rgba(255,255,255,.12);">
+            <td style="padding:8px;white-space:nowrap;">${item.date}</td>
+            <td style="padding:8px;">${item.note}<br><small style="color:#94a3b8;">${item.source}</small></td>
+            <td style="padding:8px;text-align:right;white-space:nowrap;color:#4ade80;">+ ${formatIDR(item.amount)}</td>
+            <td style="padding:8px;"><button class="btn-delete-row" onclick="deleteExtraIncome(${item.id})">✕</button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+      </div>`;
     }
   }
 }
