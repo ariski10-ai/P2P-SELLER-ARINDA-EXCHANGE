@@ -495,3 +495,10 @@ table td {
 .card li {
   color: #f8fafc;
 }
+.form-group label {
+  display: block;
+  min-height: 2.6em;
+}
+.form-row {
+  align-items: end;
+}
