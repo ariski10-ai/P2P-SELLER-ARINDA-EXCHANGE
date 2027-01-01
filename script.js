@@ -485,3 +485,28 @@ document.addEventListener('click', function (e) {
   else if (teks.includes('Logout')) showToast('Sudah logout')
   else showToast(teks)
 })
+let ratioAwal = document.getElementById('nikah-ratio').value
+let modalAwal = document.getElementById('initial-capital').value
+
+document.getElementById('btn-simpan-ratio').onclick = function () {
+  ratioAwal = document.getElementById('nikah-ratio').value
+  if (window.updateProfitAllocation) updateProfitAllocation()
+  if (window.syncToCloud) syncToCloud()
+  showToast('Porsi modal nikah tersimpan ' + ratioAwal + '%')
+}
+document.getElementById('btn-batal-ratio').onclick = function () {
+  document.getElementById('nikah-ratio').value = ratioAwal
+  if (window.updateProfitAllocation) updateProfitAllocation()
+  showToast('Perubahan persen dibatalkan')
+}
+document.getElementById('btn-simpan-modal').onclick = function () {
+  modalAwal = document.getElementById('initial-capital').value
+  if (window.updateProfitAllocation) updateProfitAllocation()
+  if (window.syncToCloud) syncToCloud()
+  showToast('Modal awal tersimpan')
+}
+document.getElementById('btn-batal-modal').onclick = function () {
+  document.getElementById('initial-capital').value = modalAwal
+  if (window.updateProfitAllocation) updateProfitAllocation()
+  showToast('Perubahan modal dibatalkan')
+}
