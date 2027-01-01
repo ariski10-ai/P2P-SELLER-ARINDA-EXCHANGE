@@ -485,28 +485,32 @@ document.addEventListener('click', function (e) {
   else if (teks.includes('Logout')) showToast('Sudah logout')
   else showToast(teks)
 })
-let ratioAwal = document.getElementById('nikah-ratio').value
-let modalAwal = document.getElementById('initial-capital').value
+let ratioAwal = null
+let modalAwal = null
+const inputRatio = document.getElementById('nikah-ratio')
+const inputModal = document.getElementById('initial-capital')
+inputRatio.addEventListener('focus', () => { if (ratioAwal === null) ratioAwal = inputRatio.value })
+inputModal.addEventListener('focus', () => { if (modalAwal === null) modalAwal = inputModal.value })
 
 document.getElementById('btn-simpan-ratio').onclick = function () {
-  ratioAwal = document.getElementById('nikah-ratio').value
+  ratioAwal = inputRatio.value
   if (window.updateProfitAllocation) updateProfitAllocation()
   if (window.syncToCloud) syncToCloud()
   showToast('Porsi modal nikah tersimpan ' + ratioAwal + '%')
 }
 document.getElementById('btn-batal-ratio').onclick = function () {
-  document.getElementById('nikah-ratio').value = ratioAwal
+  if (ratioAwal !== null) inputRatio.value = ratioAwal
   if (window.updateProfitAllocation) updateProfitAllocation()
   showToast('Perubahan persen dibatalkan')
 }
 document.getElementById('btn-simpan-modal').onclick = function () {
-  modalAwal = document.getElementById('initial-capital').value
+  modalAwal = inputModal.value
   if (window.updateProfitAllocation) updateProfitAllocation()
   if (window.syncToCloud) syncToCloud()
   showToast('Modal awal tersimpan')
 }
 document.getElementById('btn-batal-modal').onclick = function () {
-  document.getElementById('initial-capital').value = modalAwal
+  if (modalAwal !== null) inputModal.value = modalAwal
   if (window.updateProfitAllocation) updateProfitAllocation()
   showToast('Perubahan modal dibatalkan')
 }
