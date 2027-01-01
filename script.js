@@ -463,3 +463,25 @@ window.__applyState = (data) => {
   updateProfitAllocation();
   window.__applyingRemote = false;
 };
+window.showToast = function (pesan) {
+  const t = document.getElementById('toast')
+  if (!t) return
+  t.textContent = pesan
+  t.style.opacity = '1'
+  t.style.transform = 'translateX(-50%) translateY(0)'
+  clearTimeout(t._timer)
+  t._timer = setTimeout(() => {
+    t.style.opacity = '0'
+    t.style.transform = 'translateX(-50%) translateY(80px)'
+  }, 2200)
+}
+document.addEventListener('click', function (e) {
+  const btn = e.target.closest('button')
+  if (!btn) return
+  const teks = btn.textContent.trim()
+  if (teks.includes('Hitung Profit')) showToast('Profit dihitung')
+  else if (teks.includes('Simpan ke Buku Kas')) showToast('Tersimpan ke buku kas')
+  else if (teks.includes('Login')) showToast('Membuka login Google')
+  else if (teks.includes('Logout')) showToast('Sudah logout')
+  else showToast(teks)
+})
